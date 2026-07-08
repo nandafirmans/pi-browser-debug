@@ -76,13 +76,16 @@ export default function (pi: ExtensionAPI) {
     label: "Connect to Browser",
     description: "Connect to an active browser via Chrome DevTools Protocol (CDP). Start browser with --remote-debugging-port=9222 first.",
     parameters: Type.Object({
+      host: Type.Optional(Type.String({ description: "CDP host (default: localhost)" })),
       port: Type.Optional(Type.Number({ default: 9222, description: "CDP port" })),
       url: Type.Optional(Type.String({ description: "Connect to page matching URL substring" })),
       pageIndex: Type.Optional(Type.Number({ default: -1, description: "Page index (-1 = last)" })),
     }),
     async execute(_id, params, _signal, _onUpdate, ctx) {
+      const host = params.host ?? "localhost";
       const port = params.port ?? 9222;
-      browser = await chromium.connectOverCDP(`http://localhost:${port}`);
+
+      browser = await chromium.connectOverCDP(`http://${host}:${port}`);
       const contexts = browser.contexts();
       if (contexts.length === 0) {
         throw new Error("No browser contexts found.");
