@@ -70,6 +70,7 @@ Take a screenshot
 Direct tool calls:
 ```
 /browser_connect port=9222
+/browser_connect host=192.168.65.2 port=9222  # For Docker use Docker gateway IP
 /browser_navigate url=https://localhost:5003 waitUntil=networkidle
 /browser_console level=error
 /browser_network filter=failed
@@ -82,3 +83,15 @@ Direct tool calls:
 - Pi coding agent
 - Playwright (`npm install playwright` or let pi install it)
 - Chrome / Chromium / Edge with `--remote-debugging-port=9222`
+
+## Docker Usage
+
+When running in Docker and Chrome is on the host:
+
+```bash
+# Find Docker gateway IP (usually 192.168.65.2 on Docker Desktop)
+getent hosts host.docker.internal | awk '{print $1}'
+
+# Connect with the gateway IP
+browser_connect host=192.168.65.2
+```
