@@ -61,11 +61,12 @@ export default function (pi: ExtensionAPI) {
       } else {
         buffer = await page.screenshot({ fullPage: params.fullPage ?? false });
       }
-      const b64 = buffer.toString("base64");
+      // Strip Node.js 76-char base64 line wrapping and any other whitespace
+      const b64 = buffer.toString("base64").replace(/\s+/g, '');
       return {
         content: [
           { type: "text", text: `Screenshot taken (${b64.length} chars base64)` },
-          { type: "image", source: { type: "base64", mediaType: "image/png", data: b64 } },
+          { type: "image", data: b64, mimeType: "image/png" },
         ],
       };
     },
