@@ -2,7 +2,15 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { BrowserManager } from "./browser/manager.js";
 import { observe, selectorForAction } from "./browser/observe.js";
-import { formatError, requireNotAborted, textResult, timeout, waitForDuration } from "./browser/result.js";
+import {
+  browserEvaluationSource,
+  formatError,
+  formatEvaluationResult,
+  requireNotAborted,
+  textResult,
+  timeout,
+  waitForDuration,
+} from "./browser/result.js";
 
 const manager = new BrowserManager();
 const tabName = Type.Optional(Type.String({ default: "main", description: "Named browser tab (default: main)" }));
@@ -61,7 +69,7 @@ export default function browserAutomation(pi: ExtensionAPI): void {
     name: "browser_run", label: "Run Browser JavaScript", description: "Evaluate JavaScript in the active page. Use browser_observe and browser_act for normal automation.",
     executionMode: "sequential",
     parameters: Type.Object({ name: tabName, code: Type.String() }),
-    async execute(_id, params, signal) { try { requireNotAborted(signal); const result = await manager.get(params.name ?? "main").page.evaluate(params.code); return textResult(typeof result === "string" ? result : JSON.stringify(result, null, 2)); } catch (error) { return formatError(error); } },
+    async execute(_id, params, signal) { try { requireNotAborted(signal); const result = await manager.get(params.name ?? "main").page.evaluate(browserEvaluationSource(params.code)); return textResult(formatEvaluationResult(result)); } catch (error) { return formatError(error); } },
   });
 
   pi.registerTool({
