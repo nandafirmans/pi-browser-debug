@@ -1,7 +1,23 @@
 import type { ToolTextResult } from "./types.js";
 
-export function textResult(text: string, details?: unknown): ToolTextResult {
-  return { content: [{ type: "text", text }], details: details ?? {} };
+export function textResult(text: unknown, details?: unknown): ToolTextResult {
+  return { content: [{ type: "text", text: typeof text === "string" ? text : String(text) }], details: details ?? {} };
+}
+
+export function browserEvaluationSource(code: string): string {
+  const trimmed = code.trim();
+  const isFunctionExpression = /^(?:async\s+)?(?:function(?:\s+[\w$]+)?\s*\(|\([^)]*\)\s*=>|[\w$]+\s*=>)/s.test(trimmed);
+  return isFunctionExpression ? `(${trimmed})()` : code;
+}
+
+export function formatEvaluationResult(result: unknown): string {
+  if (typeof result === "string") return result;
+
+  try {
+    return JSON.stringify(result, null, 2) ?? String(result);
+  } catch {
+    return String(result);
+  }
 }
 
 export function formatError(error: unknown): ToolTextResult {
